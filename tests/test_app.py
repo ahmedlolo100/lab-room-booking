@@ -50,3 +50,31 @@ def test_book_time_slot(client):
     assert response.get_json()['message'] == "Booking successful"
 
 
+#.......................................................................................
+#اختبار key rule منع الحجز في نفس الوقت
+
+
+
+
+def test_prevent_booking_overlap(client):
+    # 1. بنحجز قاعة
+    booking_data = {
+        "room_id": 1,
+        "date": "2024-05-21",
+        "start_time": "10:00",
+        "end_time": "12:00"
+    }
+    client.post('/api/book', json=booking_data) # الحجز الأول (هينجح)
+
+    # 2. بنحاول نحجز نفس القاعة في نفس الوقت
+    overlap_data = {
+        "room_id": 1,
+        "date": "2024-05-21",
+        "start_time": "11:00", # متداخل مع اللي فات
+        "end_time": "13:00"
+    }
+    response = client.post('/api/book', json=overlap_data)
+    
+    # 3. المفروض النظام يرفض الحجز التاني (400 Bad Request)
+    assert response.status_code == 400
+    assert "already booked" in response.get_json()['error']

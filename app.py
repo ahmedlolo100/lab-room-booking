@@ -23,25 +23,39 @@ if __name__ == '__main__':
 
     #اضافه api في الحجوزات
 
+
+    
+
     # قائمة عشان نحفظ فيها الحجوزات (مؤقتاً)
 BOOKINGS = []
 
-# القصة التانية: Book a Time Slot (KAN-5)
+ # القصة التانية والتالتة: Book a Time Slot + Prevent Overlap
 @app.route('/api/book', methods=['POST'])
 def book_slot():
     data = request.get_json()
     
-    # التحقق من وجود البيانات
     if not data or 'room_id' not in data:
         return jsonify({"error": "Missing data"}), 400
         
-    # حفظ الحجز (في الحقيقي هنحفظه في database)
+    room_id = data['room_id']
+    date = data['date']
+    start_time = data['start_time']
+    end_time = data['end_time']
+
+    # 1. التحقق من التداخل (Key Rule)
+    for booking in BOOKINGS:
+        if booking['room_id'] == room_id and booking['date'] == date:
+            # لو الوقت الجديد بيتداخل مع حجز قديم
+            if (start_time < booking['end_time']) and (end_time > booking['start_time']):
+                return jsonify({"error": "This room is already booked at this time"}), 400
+
+    # 2. لو مفيش تداخل، نحفظ الحجز
     new_booking = {
         "id": len(BOOKINGS) + 1,
-        "room_id": data['room_id'],
-        "date": data['date'],
-        "start_time": data['start_time'],
-        "end_time": data['end_time']
+        "room_id": room_id,
+        "date": date,
+        "start_time": start_time,
+        "end_time": end_time
     }
     BOOKINGS.append(new_booking)
     
