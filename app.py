@@ -60,3 +60,4 @@ def book_slot():
     BOOKINGS.append(new_booking)
     
     return jsonify({"message": "Booking successful", "booking": new_booking}), 201
+
