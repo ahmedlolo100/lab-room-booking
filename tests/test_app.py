@@ -21,3 +21,32 @@ def test_get_catalogue(client):
     assert isinstance(data, list)
     assert len(data) > 0
     assert data[0]['name'] == 'Lab 101'
+
+
+
+
+
+
+
+
+
+
+
+#نجرب test بايظ
+
+
+def test_book_time_slot(client):
+    # بنجرب نحجز قاعة (Lab 101) في وقت معين
+    booking_data = {
+        "room_id": 1,
+        "date": "2024-05-20",
+        "start_time": "10:00",
+        "end_time": "12:00"
+    }
+    response = client.post('/api/book', json=booking_data)
+    
+    # المفروض الحجز ينجح (201 Created)
+    assert response.status_code == 201
+    assert response.get_json()['message'] == "Booking successful"
+
+
