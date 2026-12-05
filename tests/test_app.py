@@ -66,3 +66,21 @@ def test_prevent_more_than_2_hours_per_day(client):
     
     assert response.status_code == 400
     assert "exceed 2 hours" in response.get_json()['error']
+
+
+
+
+    #تيست login
+
+
+def test_user_login(client):
+    # بنجرب نسجل دخول
+    login_data = {
+        "email": "student@test.com",
+        "password": "password123",
+        "role": "student"
+     }
+    response = client.post('/api/login', json=login_data)
+    
+    assert response.status_code == 200
+    assert "token" in response.get_json()

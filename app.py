@@ -81,3 +81,25 @@ def book_slot():
     
     return jsonify({"message": "Booking successful", "booking": new_booking}), 201
 
+# القصة التاسعة: User Login (KAN-9)
+@app.route('/api/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    
+    if not data or 'email' not in data or 'password' not in data:
+        return jsonify({"error": "Missing email or password"}), 400
+        
+    email = data['email']
+    password = data['password']
+    role = data.get('role', 'student')
+    
+    # هنا في مشروع حقيقي بنتأكد من الداتابيز، بس عشان MVP هندينا توكن وهمي
+    if email and password:
+        return jsonify({
+            "message": "Login successful",
+            "token": "fake-jwt-token-12345",
+            "role": role
+        }), 200
+        
+    return jsonify({"error": "Invalid credentials"}), 401
+
