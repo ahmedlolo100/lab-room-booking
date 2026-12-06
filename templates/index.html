@@ -129,22 +129,27 @@
                     container.innerHTML = '';
                     data.forEach(item => {
                         if (filter === 'all' || item.type === filter) {
-                            container.innerHTML += `
-                                <div class="card">
-                                    <h3>${item.name}</h3>
-                                    <p><strong>Type:</strong> ${item.type}</p>
-                                    <p><strong>Status:</strong> <span style="color: green;">${item.status}</span></p>
-                                    <button id="btn-${item.id}" onclick="bookRoom(${item.id})">Book Now</button>
-                                </div>`;
+                            const card = document.createElement('div');
+                            card.className = 'card';
+                            
+                            card.innerHTML = `
+                                <h3>${item.name}</h3>
+                                <p><strong>Type:</strong> ${item.type}</p>
+                                <p><strong>Status:</strong> <span style="color: green;">${item.status}</span></p>
+                            `;
+                            
+                            const btn = document.createElement('button');
+                            btn.innerText = 'Book Now';
+                            btn.onclick = function() { bookRoom(item.id, btn); };
+                            
+                            card.appendChild(btn);
+                            container.appendChild(card);
                         }
                     });
                 });
         }
 
-        function bookRoom(roomId) {
-            const btn = document.getElementById(btn-${roomId});
-            
-            // تغيير شكل الزرار لما ندوس عليه
+        function bookRoom(roomId, btn) {
             btn.innerText = "Booking...";
             btn.classList.add("loading");
             btn.disabled = true;
@@ -164,35 +169,25 @@
             .then(response => response.json().then(data => ({status: response.status, body: data})))
             .then(res => {
                 if(res.status === 201) {
-                    // نجاح
                     btn.innerText = "✅ Booked!";
-                    btn.style.backgroundColor = "#10b981"; // لون أخضر
+                    btn.style.backgroundColor = "#10b981";
                     alert("Success: " + res.body.message);
-                    
-                    // نرجعه لحالته بعد 3 ثواني
-                    setTimeout(() => {
-                        btn.innerText = "Book Now";
-                        btn.style.backgroundColor = "";
-                        btn.classList.remove("loading");
-                        btn.disabled = false;
-                    }, 3000);
                 } else {
-                    // فشل (مثلاً وقت متداخل)
                     btn.innerText = "❌ Failed";
-                    btn.style.backgroundColor = "#ef4444"; // لون أحمر
+                    btn.style.backgroundColor = "#ef4444";
                     alert("Error: " + res.body.error);
-                    
-                    setTimeout(() => {
-                        btn.innerText = "Book Now";
-                        btn.style.backgroundColor = "";
-                        btn.classList.remove("loading");
-                        btn.disabled = false;
-                    }, 3000);
                 }
+                
+                setTimeout(() => {
+                    btn.innerText = "Book Now";
+                    btn.style.backgroundColor = "";
+                    btn.classList.remove("loading");
+                    btn.disabled = false;
+                }, 3000);
             });
         }
 
-        loadRooms();
+        document.addEventListener('DOMContentLoaded', loadRooms);
     </script>
 </body>
 </html>
