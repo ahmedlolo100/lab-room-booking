@@ -1,28 +1,123 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Lab Booking System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab & Room Booking</title>
     <style>
-        body { font-family: Arial; text-align: center; margin-top: 50px; }
-        .card { border: 1px solid #ccc; padding: 20px; margin: 10px; display: inline-block; }
-        button { padding: 10px; margin-top: 10px; cursor: pointer; }
+        /* إعدادات عامة وألوان */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f3f4f6;
+            --text-main: #1f2937;
+            --card-bg: #ffffff;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-main);
+            text-align: center; 
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .filter-container {
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        select {
+            padding: 8px 12px;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        /* تصميم الكروت */
+        #rooms {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .card { 
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px; 
+            width: 250px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+
+        .card p {
+            color: #6b7280;
+            margin: 8px 0;
+        }
+
+        /* تصميم الأزرار */
+        button { 
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px; 
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer; 
+            background-color: var(--primary); 
+            color: white; 
+            border: none; 
+            border-radius: 8px;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+
+        button:hover { 
+            background-color: var(--primary-hover); 
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.loading {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
-    <h1>Welcome to Lab & Room Booking</h1>
+    <h1>Lab & Room Booking</h1>
+    <p>Book your next lab session easily.</p>
     
-    <div>
-        <label>Filter by Type: </label>
+    <div class="filter-container">
+        <label for="filterType">Filter by Type: </label>
         <select id="filterType" onchange="loadRooms()">
-            <option value="all">All</option>
-            <option value="room">Rooms</option>
-            <option value="kit">Kits</option>
+            <option value="all">All Items</option>
+            <option value="room">Rooms Only</option>
+            <option value="kit">Kits Only</option>
         </select>
     </div>
 
-    <div id="rooms" style="margin-top: 20px;"></div>
-
-    <button onclick="logout()">Logout</button>
+    <div id="rooms"></div>
 
     <script>
         function loadRooms() {
@@ -34,22 +129,69 @@
                     container.innerHTML = '';
                     data.forEach(item => {
                         if (filter === 'all' || item.type === filter) {
-                            container.innerHTML += `<div class="card">
-                                <h3>${item.name}</h3>
-                                <p>Type: ${item.type}</p>
-                                <p>Status: ${item.status}</p>
-                            </div>`;
+                            container.innerHTML += `
+                                <div class="card">
+                                    <h3>${item.name}</h3>
+                                    <p><strong>Type:</strong> ${item.type}</p>
+                                    <p><strong>Status:</strong> <span style="color: green;">${item.status}</span></p>
+                                    <button id="btn-${item.id}" onclick="bookRoom(${item.id})">Book Now</button>
+                                </div>`;
                         }
                     });
                 });
         }
 
-        function logout() {
-            alert("Logged out successfully!");
-            window.location.href = "/";
+        function bookRoom(roomId) {
+            const btn = document.getElementById(btn-${roomId});
+            
+            // تغيير شكل الزرار لما ندوس عليه
+            btn.innerText = "Booking...";
+            btn.classList.add("loading");
+            btn.disabled = true;
+
+            const bookingData = {
+                room_id: roomId,
+                date: "2024-05-20",
+                start_time: "10:00",
+                end_time: "12:00"
+            };
+
+            fetch('/api/book', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(bookingData)
+            })
+            .then(response => response.json().then(data => ({status: response.status, body: data})))
+            .then(res => {
+                if(res.status === 201) {
+                    // نجاح
+                    btn.innerText = "✅ Booked!";
+                    btn.style.backgroundColor = "#10b981"; // لون أخضر
+                    alert("Success: " + res.body.message);
+                    
+                    // نرجعه لحالته بعد 3 ثواني
+                    setTimeout(() => {
+                        btn.innerText = "Book Now";
+                        btn.style.backgroundColor = "";
+                        btn.classList.remove("loading");
+                        btn.disabled = false;
+                    }, 3000);
+                } else {
+                    // فشل (مثلاً وقت متداخل)
+                    btn.innerText = "❌ Failed";
+                    btn.style.backgroundColor = "#ef4444"; // لون أحمر
+                    alert("Error: " + res.body.error);
+                    
+                    setTimeout(() => {
+                        btn.innerText = "Book Now";
+                        btn.style.backgroundColor = "";
+                        btn.classList.remove("loading");
+                        btn.disabled = false;
+                    }, 3000);
+                }
+            });
         }
 
-        // Load rooms on start
         loadRooms();
     </script>
 </body>
