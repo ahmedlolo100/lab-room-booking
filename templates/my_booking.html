@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Bookings</title>
+    <style>
+        body { font-family: Arial; background-color: #f3f4f6; text-align: center; padding: 40px; }
+        table { margin: 20px auto; border-collapse: collapse; width: 60%; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        th, td { padding: 15px; border-bottom: 1px solid #ddd; }
+        th { background-color: #4f46e5; color: white; }
+        button { padding: 8px 12px; background-color: #ef4444; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #dc2626; }
+        .nav-btn { display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #4f46e5; color: white; text-decoration: none; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h1>My Bookings</h1>
+    <table id="bookingsTable">
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Room ID</th>
+                <th>Date</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <a href="/" class="nav-btn">Back to Home</a>
+
+    <script>
+        function loadBookings() {
+            fetch('/api/bookings')
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.querySelector('#bookingsTable tbody');
+                    tbody.innerHTML = '';
+                    data.forEach(b => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${b.id}</td>
+                                <td>${b.room_id}</td>
+                                <td>${b.date}</td>
+                                <td>${b.start_time}</td>
+                                <td>${b.end_time}</td>
+                                <td><button onclick="cancelBooking(${b.id})">Cancel</button></td>
+                            </tr>
+                        `;
+                    });
+                });
+        }
+
+        function cancelBooking(id) {
+            if(confirm("Are you sure you want to cancel this booking?")) {
+                fetch(/api/cancel/${id}, { method: 'DELETE' })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    loadBookings();
+                });
+            }
+        }
+
+        loadBookings();
+    </script>
+</body>
+</html>

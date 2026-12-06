@@ -28,6 +28,25 @@ def block_slot():
     return jsonify({"message": "Slot blocked successfully by Admin"}), 200
 
 
+
+# صفحة حجوزاتي (عرض الحجوزات)
+@app.route('/my-bookings')
+def my_bookings():
+    return render_template('my_bookings.html')
+
+# API عشان نجيب الحجوزات
+@app.route('/api/bookings', methods=['GET'])
+def get_bookings():
+    return jsonify(BOOKINGS), 200
+
+# API لإلغاء الحجز
+@app.route('/api/cancel/<int:booking_id>', methods=['DELETE'])
+def cancel_booking(booking_id):
+    global BOOKINGS
+    BOOKINGS = [b for b in BOOKINGS if b['id'] != booking_id]
+    return jsonify({"message": "Booking cancelled successfully"}), 200
+
+
 if __name__ == '__main__':
     app.run(debug=True)
 

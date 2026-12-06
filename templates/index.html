@@ -1,107 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lab & Room Booking</title>
+    <title>Lab Booking System</title>
     <style>
-        /* إعدادات عامة وألوان */
-        :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --bg-color: #f3f4f6;
-            --text-main: #1f2937;
-            --card-bg: #ffffff;
-        }
-
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background-color: var(--bg-color); 
-            color: var(--text-main);
-            text-align: center; 
-            margin: 0;
-            padding: 40px 20px;
-        }
-
-        h1 {
-            color: var(--primary);
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
-
-        .filter-container {
-            margin-bottom: 30px;
-            font-size: 1.1rem;
-        }
-
-        select {
-            padding: 8px 12px;
-            font-size: 1rem;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-            outline: none;
-        }
-
-        /* تصميم الكروت */
-        #rooms {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
-        }
-
-        .card { 
-            background-color: var(--card-bg);
-            border-radius: 12px;
-            padding: 25px; 
-            width: 250px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-        }
-
-        .card h3 {
-            margin-top: 0;
-            font-size: 1.4rem;
-            color: var(--primary);
-        }
-
-        .card p {
-            color: #6b7280;
-            margin: 8px 0;
-        }
-
-        /* تصميم الأزرار */
-        button { 
-            margin-top: 15px;
-            width: 100%;
-            padding: 12px; 
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer; 
-            background-color: var(--primary); 
-            color: white; 
-            border: none; 
-            border-radius: 8px;
-            transition: background-color 0.3s ease, transform 0.1s ease;
-        }
-
-        button:hover { 
-            background-color: var(--primary-hover); 
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        button.loading {
-            background-color: #9ca3af;
-            cursor: not-allowed;
-        }
+        body { font-family: Arial; text-align: center; margin-top: 50px; }
+        .card { border: 1px solid #ccc; padding: 20px; margin: 10px; display: inline-block; }
+        button { padding: 10px; margin-top: 10px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -117,7 +21,17 @@
         </select>
     </div>
 
+    <!-- زر عشان تروح لصفحة حجوزاتي -->
+    <div style="margin-bottom: 20px;">
+        <a href="/my-bookings" style="padding: 10px 20px; background-color: #10b981; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">My Bookings</a>
+    </div>
+
     <div id="rooms"></div>
+
+    <!-- رسالة النجاح (بتظهر لما تحجز) -->
+    <div id="toast" style="display:none; position:fixed; top:20px; right:20px; background:#10b981; color:white; padding:15px 25px; border-radius:8px; box-shadow:0 4px 6px rgba(0,0,0,0.1); z-index:1000; font-weight:bold;">
+        ✅ Booking Successful!
+    </div>
 
     <script>
         function loadRooms() {
@@ -149,6 +63,14 @@
                 });
         }
 
+        function showToast(message, isSuccess) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.style.backgroundColor = isSuccess ? '#10b981' : '#ef4444';
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
         function bookRoom(roomId, btn) {
             btn.innerText = "Booking...";
             btn.classList.add("loading");
@@ -171,11 +93,11 @@
                 if(res.status === 201) {
                     btn.innerText = "✅ Booked!";
                     btn.style.backgroundColor = "#10b981";
-                    alert("Success: " + res.body.message);
+                    showToast("Booking Successful!", true); // بتظهر رسالة فوق
                 } else {
                     btn.innerText = "❌ Failed";
                     btn.style.backgroundColor = "#ef4444";
-                    alert("Error: " + res.body.error);
+                    showToast("Error: " + res.body.error, false);
                 }
                 
                 setTimeout(() => {
