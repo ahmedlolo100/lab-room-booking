@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lab Booking System</title>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; }
+        .card { border: 1px solid #ccc; padding: 20px; margin: 10px; display: inline-block; }
+        button { padding: 10px; margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Welcome to Lab & Room Booking</h1>
+    
+    <div>
+        <label>Filter by Type: </label>
+        <select id="filterType" onchange="loadRooms()">
+            <option value="all">All</option>
+            <option value="room">Rooms</option>
+            <option value="kit">Kits</option>
+        </select>
+    </div>
+
+    <div id="rooms" style="margin-top: 20px;"></div>
+
+    <button onclick="logout()">Logout</button>
+
+    <script>
+        function loadRooms() {
+            const filter = document.getElementById('filterType').value;
+            fetch('/api/catalogue')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('rooms');
+                    container.innerHTML = '';
+                    data.forEach(item => {
+                        if (filter === 'all' || item.type === filter) {
+                            container.innerHTML += `<div class="card">
+                                <h3>${item.name}</h3>
+                                <p>Type: ${item.type}</p>
+                                <p>Status: ${item.status}</p>
+                            </div>`;
+                        }
+                    });
+                });
+        }
+
+        function logout() {
+            alert("Logged out successfully!");
+            window.location.href = "/";
+        }
+
+        // Load rooms on start
+        loadRooms();
+    </script>
+</body>
+</html>

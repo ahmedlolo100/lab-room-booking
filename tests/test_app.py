@@ -84,3 +84,12 @@ def test_user_login(client):
     
     assert response.status_code == 200
     assert "token" in response.get_json()
+
+
+def test_home_page(client):
+    response = client.get('/')
+    assert response.status_code == 200
+
+def test_admin_block(client):
+    response = client.post('/api/admin/block', json={"room_id": 1, "reason": "maintenance"})
+    assert response.status_code == 200

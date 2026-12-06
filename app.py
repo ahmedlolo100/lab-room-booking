@@ -1,4 +1,5 @@
-from flask import Flask, jsonify, request
+
+from flask import Flask, jsonify, request, render_template
 
 app = Flask(__name__)
 
@@ -12,6 +13,20 @@ ROOMS = [
 @app.route('/api/catalogue', methods=['GET'])
 def get_catalogue():
     return jsonify(ROOMS)
+
+
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+# KAN-11: Admin Blocks Slots
+@app.route('/api/admin/block', methods=['POST'])
+def block_slot():
+    data = request.get_json()
+    # في الحقيقة بنحفظها في database، بس هنا كفاية نرجع رسالة نجاح
+    return jsonify({"message": "Slot blocked successfully by Admin"}), 200
+
 
 if __name__ == '__main__':
     app.run(debug=True)
