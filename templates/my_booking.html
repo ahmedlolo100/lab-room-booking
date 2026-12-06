@@ -55,7 +55,7 @@
 
         function cancelBooking(id) {
             if(confirm("Are you sure you want to cancel this booking?")) {
-                fetch(/api/cancel/${id}, { method: 'DELETE' })
+               fetch(`/api/cancel/${id}`, { method: 'DELETE' })
                 .then(res => res.json())
                 .then(data => {
                     alert(data.message);

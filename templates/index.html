@@ -21,17 +21,10 @@
         </select>
     </div>
 
-    <!-- زر عشان تروح لصفحة حجوزاتي -->
-    <div style="margin-bottom: 20px;">
-        <a href="/my-bookings" style="padding: 10px 20px; background-color: #10b981; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">My Bookings</a>
-    </div>
-
-    <div id="rooms"></div>
-
-    <!-- رسالة النجاح (بتظهر لما تحجز) -->
-    <div id="toast" style="display:none; position:fixed; top:20px; right:20px; background:#10b981; color:white; padding:15px 25px; border-radius:8px; box-shadow:0 4px 6px rgba(0,0,0,0.1); z-index:1000; font-weight:bold;">
-        ✅ Booking Successful!
-    </div>
+   <!-- زر عشان تروح لصفحة حجوزاتي -->
+<div style="position: fixed; top: 20px; right: 20px;">
+    <a href="/my-bookings" style="padding: 10px 20px; background-color: #10b981; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">My Bookings</a>
+</div>
 
     <script>
         function loadRooms() {
