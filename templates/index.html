@@ -9,7 +9,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background-color: #f9fafb; 
+            background-color: #e0e7ff; /* لون أزرق فاتح جداً */
             color: #1f2937; 
             display: flex; 
             min-height: 100vh; 
@@ -127,6 +127,27 @@
             color:white; padding:15px 25px; border-radius:8px; font-weight:bold; z-index:1000; 
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
+
+
+        .welcome-banner {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #4f46e5; /* خط أزرق على الشمال */
+            margin-bottom: 30px;
+        }
+        .welcome-banner h1 {
+            color: #4f46e5;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+        .welcome-banner p {
+            color: #4b5563;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
     </style>
 </head>
 <body>
@@ -158,10 +179,12 @@
 
     <!-- الجزء الرئيسي -->
     <div class="main-content">
-        <h1>Available Items</h1>
-        <p class="subtitle">Select your preferred date and time from the sidebar, then choose an item to book.</p>
-
-        <!-- الفلتر (في النص فوق) -->
+      <!-- البانر الترحيبي -->
+        <div class="welcome-banner">
+            <h1>Welcome to the Smart Booking Portal</h1>
+            <p>Your one-stop solution for reserving university labs and hardware kits.<br>Simply select your date and time from the sidebar, pick your desired item, and click "Book Now".</p>
+        </div>
+<!-- الفلتر (في النص فوق) -->
         <div class="filter-section">
             <label>Filter by Type: </label>
             <select id="filterType" onchange="loadRooms()">
