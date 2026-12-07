@@ -161,7 +161,7 @@
 
         <div class="form-group">
             <label>Select Date</label>
-            <input type="date" id="bookDate">
+            <input type="date" id="bookDate" min="">
         </div>
 
         <div class="form-group">
@@ -299,7 +299,12 @@
             });
         }
 
-        window.onload = loadRooms;
+        window.onload = function() {
+            loadRooms();
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookDate').setAttribute('min', today);
+        };
     </script>
 </body>
 </html>
