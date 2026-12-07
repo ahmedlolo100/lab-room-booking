@@ -299,12 +299,30 @@
             });
         }
 
-        window.onload = function() {
+       window.onload = function() {
             loadRooms();
-            // Set min date to today
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('bookDate').setAttribute('min', today);
+            
+            const now = new Date();
+            // بنجيب تاريخ النهاردة
+            const today = now.toISOString().split('T')[0];
+            // بنجيب الساعة الحالية واللي بعدها بساعة (عشان نعطي المستخدم وقت يختار)
+            now.setHours(now.getHours() + 1); 
+            const currentTime = now.toTimeString().slice(0, 5);
+
+            const dateInput = document.getElementById('bookDate');
+            dateInput.setAttribute('min', today);
+
+            // لو المستخدم اختار تاريخ النهاردة، نقفل الوقت اللي فات
+            dateInput.addEventListener('change', function() {
+                if (this.value === today) {
+                    document.getElementById('startTime').setAttribute('min', currentTime);
+                } else {
+                    document.getElementById('startTime').removeAttribute('min');
+                }
+            });
         };
+
+        
     </script>
 </body>
 </html>

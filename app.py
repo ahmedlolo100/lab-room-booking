@@ -42,11 +42,23 @@ def book_slot():
     start_time = data['start_time']
     end_time = data['end_time']
 
-    # KAN-15: Prevent past date bookings
+
+
+
+   # KAN-15: Prevent past date and time bookings
     from datetime import datetime
-    today = datetime.today().strftime('%Y-%m-%d')
-    if date < today:
-        return jsonify({"error": "You cannot book a date in the past!"}), 400
+    now = datetime.now()
+    # بنجمع التاريخ والوقت اللي المستخدم اختارهم عشان نقارنهم بالوقت الحالي
+    try:
+        booking_datetime = datetime.strptime(f"{date} {start_time}", "%Y-%m-%d %H:%M")
+    except ValueError:
+        return jsonify({"error": "Invalid date or time format"}), 400
+
+    if booking_datetime < now:
+        return jsonify({"error": "You cannot book a time in the past! Please select a future time."}), 400
+
+
+    
 
     # التأكد من عدم وجود تداخل
     for booking in BOOKINGS:
