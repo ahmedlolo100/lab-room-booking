@@ -24,8 +24,7 @@
     <a href="/my-bookings" class="my-btn">My Bookings</a>
 
     <!-- اللوجو (لو مش عندك صورة سيبه زي ما هو أو امسح السطر) -->
-    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/8/8f/Egypt_University_of_Informatics_logo.jpeg/220px-Egypt_University_of_Informatics_logo.png" alt="University Logo" class="logo" style="border-radius: 50%;">
-
+    <img src="{{ url_for('static', filename='logo.jpeg') }}" alt="Logo" class="logo">
     <h1>Lab & Room Booking</h1>
     <p>Book your next lab session easily.</p>
     
