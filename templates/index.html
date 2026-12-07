@@ -5,77 +5,228 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lab & Room Booking</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; text-align: center; padding: 40px 20px; margin: 0; }
-        .logo { width: 120px; margin-bottom: 10px; }
-        h1 { color: #4f46e5; font-size: 2.5rem; margin-bottom: 10px; }
-        .controls { background: white; padding: 20px; border-radius: 12px; display: inline-block; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .controls input { padding: 8px; margin: 5px; border: 1px solid #ccc; border-radius: 5px; }
-        #rooms { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
-        .card { background: white; border-radius: 12px; padding: 25px; width: 250px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; }
-        .card:hover { transform: translateY(-5px); }
-        .card h3 { color: #4f46e5; margin-top: 0; }
-        button { margin-top: 15px; width: 100%; padding: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; background-color: #4f46e5; color: white; border: none; border-radius: 8px; transition: 0.3s; }
-        button:hover { background-color: #4338ca; }
-        .my-btn { position: fixed; top: 20px; right: 20px; padding: 10px 20px; background-color: #10b981; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; }
-        #toast { display:none; position:fixed; top:20px; left:20px; background:#10b981; color:white; padding:15px 25px; border-radius:8px; font-weight:bold; z-index:1000; }
+        /* إعدادات عامة */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f9fafb; 
+            color: #1f2937; 
+            display: flex; 
+            min-height: 100vh; 
+        }
+
+        /* الشريط الجانبي (يمين) */
+        .sidebar {
+            width: 300px;
+            background-color: #ffffff;
+            padding: 30px;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.05); /* ظل على الشمال */
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-left: 1px solid #e5e7eb;
+            position: fixed;
+            height: 100%;
+            right: 0;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo-container { text-align: center; margin-bottom: 20px; }
+        .logo { width: 100px; border-radius: 50%; margin-bottom: 10px;}
+        .sidebar h2 { font-size: 1.2rem; color: #4f46e5; text-align: center; }
+        
+        .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
+        .form-group label { font-size: 0.9rem; font-weight: 600; color: #4b5563; }
+        .form-group input { padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+        .form-group input:focus { border-color: #4f46e5; }
+
+        /* زر حجوزاتي */
+        .my-btn {
+            margin-top: auto;
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background-color: #10b981;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+        .my-btn:hover { background-color: #059669; }
+
+        /* الجزء الرئيسي */
+        .main-content {
+            margin-right: 300px;
+            padding: 40px;
+            width: calc(100% - 300px);
+        }
+
+        .main-content h1 { color: #111827; font-size: 2rem; margin-bottom: 10px; }
+        .main-content p.subtitle { color: #6b7280; margin-bottom: 30px; }
+
+        /* قسم الفلترة */
+        .filter-section {
+            margin-bottom: 40px; /* مسافة عشان ننزل الكروت لتحت */
+            font-size: 1.1rem;
+        }
+        .filter-section select { padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem; }
+
+        /* عناوين الأقسام */
+        .section-title {
+            text-align: left;
+            font-size: 1.5rem;
+            color: #4f46e5;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+
+        /* شبكة الكروت (3 في الصف) */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 كروت بالظبط في الصف */
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        /* تصميم الكروت */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f3f4f6;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .card h3 { color: #4f46e5; margin-bottom: 10px; font-size: 1.3rem; }
+        .card p { color: #6b7280; font-size: 0.95rem; margin-bottom: 5px; }
+        
+        .card button {
+            margin-top: auto;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+        .card button:hover { background-color: #4338ca; }
+        .card button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+
+        /* رسالة النجاح */
+        #toast { 
+            display:none; position:fixed; top:20px; left:20px; background:#10b981; 
+            color:white; padding:15px 25px; border-radius:8px; font-weight:bold; z-index:1000; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
     </style>
 </head>
 <body>
-    <a href="/my-bookings" class="my-btn">My Bookings</a>
 
-    <!-- اللوجو (لو مش عندك صورة سيبه زي ما هو أو امسح السطر) -->
-    <img src="{{ url_for('static', filename='logo.jpeg') }}" alt="Logo" class="logo">
-    <h1>Lab & Room Booking</h1>
-    <p>Book your next lab session easily.</p>
-    
-    <!-- التحكم في التاريخ والوقت -->
-    <div class="controls">
-        <label>Select Date: </label>
-        <input type="date" id="bookDate">
-        
-        <label>Start Time: </label>
-        <input type="time" id="startTime">
-        
-        <label>End Time: </label>
-        <input type="time" id="endTime">
+    <!-- الشريط الجانبي (يمين) -->
+    <div class="sidebar">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='logo.jpeg') }}" alt="Logo" class="logo">
+            <h2>Lab Booking</h2>
+        </div>
+
+        <div class="form-group">
+            <label>Select Date</label>
+            <input type="date" id="bookDate">
+        </div>
+
+        <div class="form-group">
+            <label>Start Time</label>
+            <input type="time" id="startTime">
+        </div>
+
+        <div class="form-group">
+            <label>End Time</label>
+            <input type="time" id="endTime">
+        </div>
+
+        <a href="/my-bookings" class="my-btn">My Bookings</a>
     </div>
 
-    <div>
-        <label>Filter by Type: </label>
-        <select id="filterType" onchange="loadRooms()">
-            <option value="all">All Items</option>
-            <option value="room">Rooms Only</option>
-            <option value="kit">Kits Only</option>
-        </select>
-    </div>
+    <!-- الجزء الرئيسي -->
+    <div class="main-content">
+        <h1>Available Items</h1>
+        <p class="subtitle">Select your preferred date and time from the sidebar, then choose an item to book.</p>
 
-    <div id="rooms"></div>
+        <!-- الفلتر (في النص فوق) -->
+        <div class="filter-section">
+            <label>Filter by Type: </label>
+            <select id="filterType" onchange="loadRooms()">
+                <option value="all">All Items</option>
+                <option value="room">Rooms Only</option>
+                <option value="kit">Kits Only</option>
+            </select>
+        </div>
+
+        <!-- قسم القاعات (3 جنب بعض) -->
+        <div id="rooms-section" style="display: none;">
+            <h2 class="section-title">Rooms</h2>
+            <div id="rooms-grid" class="grid-container"></div>
+        </div>
+
+        <!-- قسم الأجهزة (3 جنب بعض) -->
+        <div id="kits-section" style="display: none;">
+            <h2 class="section-title">Hardware Kits</h2>
+            <div id="kits-grid" class="grid-container"></div>
+        </div>
+    </div>
 
     <div id="toast">✅ Booking Successful!</div>
 
     <script>
         function loadRooms() {
             const filter = document.getElementById('filterType').value;
-            const container = document.getElementById('rooms');
-            container.innerHTML = ''; 
+            const roomsGrid = document.getElementById('rooms-grid');
+            const kitsGrid = document.getElementById('kits-grid');
+            const roomsSection = document.getElementById('rooms-section');
+            const kitsSection = document.getElementById('kits-section');
+
+            roomsGrid.innerHTML = '';
+            kitsGrid.innerHTML = '';
 
             fetch('/api/catalogue')
                 .then(response => response.json())
                 .then(data => {
+                    let hasRooms = false;
+                    let hasKits = false;
+
                     data.forEach(item => {
                         if (filter === 'all' || item.type === filter) {
                             const card = document.createElement('div');
                             card.className = 'card';
-                            card.innerHTML = '<h3>' + item.name + '</h3><p>Type: ' + item.type + '</p><p>Status: <span style="color:green">' + item.status + '</span></p>';
+                            card.innerHTML = `<h3>${item.name}</h3><p><strong>Type:</strong> ${item.type}</p><p><strong>Status:</strong> <span style="color:green">${item.status}</span></p>`;
                             
                             const btn = document.createElement('button');
                             btn.innerText = 'Book Now';
                             btn.onclick = function() { bookRoom(item.id, btn); };
                             
                             card.appendChild(btn);
-                            container.appendChild(card);
+
+                            if (item.type === 'room') {
+                                roomsGrid.appendChild(card);
+                                hasRooms = true;
+                            } else if (item.type === 'kit') {
+                                kitsGrid.appendChild(card);
+                                hasKits = true;
+                            }
                         }
                     });
+
+                    roomsSection.style.display = hasRooms ? 'block' : 'none';
+                    kitsSection.style.display = hasKits ? 'block' : 'none';
                 });
         }
 
@@ -85,7 +236,7 @@
             const endTime = document.getElementById('endTime').value;
 
             if(!date || !startTime || !endTime) {
-                alert("Please select Date, Start Time, and End Time first.");
+                alert("Please select Date, Start Time, and End Time first from the sidebar.");
                 return;
             }
 
