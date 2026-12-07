@@ -6,23 +6,41 @@
     <title>Lab & Room Booking</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; text-align: center; padding: 40px 20px; margin: 0; }
+        .logo { width: 120px; margin-bottom: 10px; }
         h1 { color: #4f46e5; font-size: 2.5rem; margin-bottom: 10px; }
-        #rooms { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 30px; }
+        .controls { background: white; padding: 20px; border-radius: 12px; display: inline-block; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .controls input { padding: 8px; margin: 5px; border: 1px solid #ccc; border-radius: 5px; }
+        #rooms { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
         .card { background: white; border-radius: 12px; padding: 25px; width: 250px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; }
         .card:hover { transform: translateY(-5px); }
         .card h3 { color: #4f46e5; margin-top: 0; }
         button { margin-top: 15px; width: 100%; padding: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; background-color: #4f46e5; color: white; border: none; border-radius: 8px; transition: 0.3s; }
         button:hover { background-color: #4338ca; }
         .my-btn { position: fixed; top: 20px; right: 20px; padding: 10px 20px; background-color: #10b981; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; }
+        #toast { display:none; position:fixed; top:20px; left:20px; background:#10b981; color:white; padding:15px 25px; border-radius:8px; font-weight:bold; z-index:1000; }
     </style>
 </head>
 <body>
-    <!-- زرار حجوزاتي -->
     <a href="/my-bookings" class="my-btn">My Bookings</a>
+
+    <!-- اللوجو (لو مش عندك صورة سيبه زي ما هو أو امسح السطر) -->
+    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/8/8f/Egypt_University_of_Informatics_logo.png/220px-Egypt_University_of_Informatics_logo.png" alt="University Logo" class="logo" style="border-radius: 50%;">
 
     <h1>Lab & Room Booking</h1>
     <p>Book your next lab session easily.</p>
     
+    <!-- التحكم في التاريخ والوقت -->
+    <div class="controls">
+        <label>Select Date: </label>
+        <input type="date" id="bookDate">
+        
+        <label>Start Time: </label>
+        <input type="time" id="startTime">
+        
+        <label>End Time: </label>
+        <input type="time" id="endTime">
+    </div>
+
     <div>
         <label>Filter by Type: </label>
         <select id="filterType" onchange="loadRooms()">
@@ -34,13 +52,9 @@
 
     <div id="rooms"></div>
 
-    <!-- رسالة النجاح -->
-    <div id="toast" style="display:none; position:fixed; top:20px; left:20px; background:#10b981; color:white; padding:15px 25px; border-radius:8px; font-weight:bold; z-index:1000;">
-        ✅ Booking Successful!
-    </div>
+    <div id="toast">✅ Booking Successful!</div>
 
     <script>
-        // دالة جلب الغرف
         function loadRooms() {
             const filter = document.getElementById('filterType').value;
             const container = document.getElementById('rooms');
@@ -63,23 +77,27 @@
                             container.appendChild(card);
                         }
                     });
-                })
-                .catch(error => {
-                    console.error('Error fetching rooms:', error);
-                    document.getElementById('rooms').innerHTML = '<p style="color:red">Error loading rooms. Please check the server.</p>';
                 });
         }
 
-        // دالة الحجز
         function bookRoom(roomId, btn) {
+            const date = document.getElementById('bookDate').value;
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+
+            if(!date || !startTime || !endTime) {
+                alert("Please select Date, Start Time, and End Time first.");
+                return;
+            }
+
             btn.innerText = "Booking...";
             btn.disabled = true;
 
             const bookingData = {
                 room_id: roomId,
-                date: "2024-05-20",
-                start_time: "10:00",
-                end_time: "12:00"
+                date: date,
+                start_time: startTime,
+                end_time: endTime
             };
 
             fetch('/api/book', {
@@ -108,7 +126,6 @@
             });
         }
 
-        // تشغيل الدالة أول ما الصفحة تفتح
         window.onload = loadRooms;
     </script>
 </body>
